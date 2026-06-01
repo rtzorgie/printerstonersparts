@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printers.Toners.Parts | Storefront</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white p-8 text-center shadow-lg">
+        <h1 class="text-4xl font-bold">Printers.Toners.Parts</h1>
+        <p class="mt-2 text-blue-100">New & Refurbished Units | Consumables | Expert Repairs</p>
+    </header>
+
+    <main class="container mx-auto p-6">
+        
+        <!-- Services Section -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold mb-4 border-b-2 border-blue-900 inline-block">Our Services</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded shadow">
+                    <h3 class="font-bold text-lg mb-2">Technical Support</h3>
+                    <p>Network installations, Driver setup, Email/SMB/FTP scanning configuration, and Server integration.</p>
+                </div>
+                <div class="bg-white p-6 rounded shadow">
+                    <h3 class="font-bold text-lg mb-2">Delivery Policy</h3>
+                    <p><strong>Free Delivery:</strong> Pretoria, Centurion, Midrand, Sandton. 2-5 working days delivery upon proof of payment.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Inventory -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 border-b-2 border-blue-900 inline-block">Available Products</h2>
+            <div id="product-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Products injected by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Request Form -->
+        <section class="max-w-lg mx-auto bg-white p-8 rounded-lg shadow-xl border border-gray-200">
+            <h2 class="text-2xl font-bold mb-6 text-center">Request a Quote / Order</h2>
+            <form id="orderForm" class="space-y-4">
+                <input type="text" id="name" placeholder="Your Name" required class="w-full p-3 border rounded">
+                <input type="email" id="email" placeholder="Email Address" required class="w-full p-3 border rounded">
+                <select id="productSelect" class="w-full p-3 border rounded">
+                    <option value="General Inquiry">General Inquiry</option>
+                    <option value="Printer">Printer</option>
+                    <option value="Toner/Ink">Toner/Ink</option>
+                    <option value="Parts/Repair">Parts/Repair</option>
+                </select>
+                <textarea id="message" placeholder="Details (Model, Part Number, or Issue)" required class="w-full p-3 border rounded h-32"></textarea>
+                <button type="submit" class="w-full bg-blue-900 text-white py-3 rounded font-bold hover:bg-blue-700 transition">Submit Request</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        // Inventory Database
+        const products = [
+            { name: "Konica Minolta Refurb", category: "Printer" },
+            { name: "Lexmark Toner", category: "Toner/Ink" },
+            { name: "Kyocera Drum Unit", category: "Parts" },
+            { name: "Samsung Fuser Unit", category: "Parts" },
+            { name: "Canon Ink Cartridge", category: "Toner/Ink" },
+            { name: "Maintenance Kit", category: "Parts" }
+        ];
+
+        const container = document.getElementById('product-container');
+        products.forEach(item => {
+            container.innerHTML += `
+                <div class="bg-white p-6 rounded shadow border-l-4 border-blue-900">
+                    <h3 class="font-bold text-lg">${item.name}</h3>
+                    <p class="text-sm text-blue-800 font-medium">${item.category}</p>
+                </div>
+            `;
+        });
+
+        // Form Logic
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert("Thank you! Your request has been sent to the team. We will contact you shortly.");
+            this.reset();
+        });
+    </script>
+</body>
+</html>
