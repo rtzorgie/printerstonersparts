@@ -42,17 +42,19 @@
         <!-- Request Form -->
         <section class="max-w-lg mx-auto bg-white p-8 rounded-lg shadow-xl border border-gray-200">
             <h2 class="text-2xl font-bold mb-6 text-center">Request a Quote / Order</h2>
-            <form id="orderForm" class="space-y-4">
-                <input type="text" id="name" placeholder="Your Name" required class="w-full p-3 border rounded">
-                <input type="email" id="email" placeholder="Email Address" required class="w-full p-3 border rounded">
-                <select id="productSelect" class="w-full p-3 border rounded">
+            <form id="orderForm" name="contact" method="POST" data-netlify="true" class="space-y-4">
+                <input type="hidden" name="form-name" value="contact">
+                <input type="text" id="name" name="name" placeholder="Your Name" required class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-900">
+                <input type="email" id="email" name="email" placeholder="Email Address" required class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-900">
+                <select id="productSelect" name="product" class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-900">
                     <option value="General Inquiry">General Inquiry</option>
                     <option value="Printer">Printer</option>
                     <option value="Toner/Ink">Toner/Ink</option>
                     <option value="Parts/Repair">Parts/Repair</option>
                 </select>
-                <textarea id="message" placeholder="Details (Model, Part Number, or Issue)" required class="w-full p-3 border rounded h-32"></textarea>
-                <button type="submit" class="w-full bg-blue-900 text-white py-3 rounded font-bold hover:bg-blue-700 transition">Submit Request</button>
+                <textarea id="message" name="message" placeholder="Details (Model, Part Number, or Issue)" required class="w-full p-3 border rounded h-32 focus:outline-none focus:ring-2 focus:ring-blue-900"></textarea>
+                <button type="submit" class="w-full bg-blue-900 text-white py-3 rounded font-bold hover:bg-blue-700 transition duration-300">Submit Request</button>
+                <div id="formFeedback" class="hidden text-sm"></div>
             </form>
         </section>
     </main>
@@ -71,18 +73,54 @@
         const container = document.getElementById('product-container');
         products.forEach(item => {
             container.innerHTML += `
-                <div class="bg-white p-6 rounded shadow border-l-4 border-blue-900">
+                <div class="bg-white p-6 rounded shadow border-l-4 border-blue-900 hover:shadow-md transition duration-300">
                     <h3 class="font-bold text-lg">${item.name}</h3>
                     <p class="text-sm text-blue-800 font-medium">${item.category}</p>
                 </div>
             `;
         });
 
-        // Form Logic
-        document.getElementById('orderForm').addEventListener('submit', function(e) {
+        // Form Logic with Netlify AJAX submission
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            alert("Thank you! Your request has been sent to the team. We will contact you shortly.");
-            this.reset();
+            const form = this;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn.textContent;
+            const feedback = document.getElementById('formFeedback');
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Sending...";
+            feedback.classList.add('hidden');
+            
+            // Collect form data
+            const formData = new FormData(form);
+            
+            try {
+                const response = await fetch('/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(formData).toString()
+                });
+                
+                if (response.ok) {
+                    // Show success message
+                    feedback.className = "mt-4 p-4 rounded bg-green-100 text-green-800 text-center font-semibold border border-green-200";
+                    feedback.textContent = "Thank you! Your request has been sent to the team. We will contact you shortly.";
+                    feedback.classList.remove('hidden');
+                    form.reset();
+                } else {
+                    throw new Error("Server responded with a bad status");
+                }
+            } catch (err) {
+                // Show error message
+                feedback.className = "mt-4 p-4 rounded bg-red-100 text-red-800 text-center font-semibold border border-red-200";
+                feedback.textContent = "Oops! Something went wrong. Please try again or email us directly.";
+                feedback.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalBtnText;
+            }
         });
     </script>
 </body>
